@@ -45,7 +45,7 @@ class ProjectService:
             db=db
         )
 
-        leads = leads[:5]
+        leads = [l for l in leads if (project.industry or "").lower() in (l.industry or "").lower()][:5]
 
         ranked_leads = []
 
@@ -283,21 +283,30 @@ class ProjectService:
                 "error": "Lead not found"
             }
 
-        message = f"""
-    Hi {lead.full_name},
+        parts = (lead.full_name or "").split()
+        title = parts[0].rstrip(".").lower() if parts else ""
 
-    I am currently working on the project "{project.name}".
+        if title in ("dr", "prof"):
+            name = " ".join(parts[:2])
+        elif title in ("mr", "mrs", "ms"):
+            name = " ".join(parts[1:2]) or "there"
+        else:
+            name = parts[0] if parts else "there"
 
-    Our goal is:
-    {project.goal}
+        if lead.company:
+            opener = f"your work at {lead.company} caught my eye."
+        elif lead.industry:
+            opener = f"your work in {lead.industry} caught my eye."
+        else:
+            opener = "your work caught my eye."
 
-    Your experience as {lead.headline} at {lead.company} and your background in {lead.industry} strongly align with our objectives.
+        area = f"in {project.industry}" if project.industry else "in your field"
 
-    I would love to connect and learn more about your work and explore potential collaboration opportunities.
-
-    Best regards,
-    Alfred Noble
-    """.strip()
+        message = (
+            f"Hi {name}, {opener} "
+            f"I'm researching where everyday work still slows down {area}. "
+            "Would love to connect and hear what you're seeing."
+        )
 
         return {
             "project": project.name,
