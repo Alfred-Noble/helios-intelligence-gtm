@@ -1,19 +1,16 @@
 # backend/app/api/leads.py
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, UploadFile, File
 from sqlalchemy.orm import Session
-from fastapi import UploadFile, File
-from app.utils.csv_parser import read_csv
-from app.utils.csv_parser import (
-    read_csv,
-    convert_rows_to_leads
-)
 
 from app.db.dependencies import get_db
 from app.schemas.lead import LeadCreate
 from app.services.lead_service import LeadService
-from app.services.email_service import EmailService
 from app.repositories.lead_repository import LeadRepository
+from app.utils.csv_parser import (
+    read_csv,
+    convert_rows_to_leads
+)
 
 router = APIRouter(
     prefix="/leads",
@@ -30,6 +27,7 @@ def create_lead(
         db=db,
         lead_data=lead_data
     )
+
 
 @router.get("/")
 def get_leads(
@@ -48,6 +46,7 @@ def get_leads(
         industry=industry,
         location=location
     )
+
 
 @router.post("/upload-csv")
 def upload_csv(
@@ -68,6 +67,7 @@ def upload_csv(
         leads=leads
     )
 
+
 @router.post("/{lead_id}/score")
 def score_lead(
     lead_id: int,
@@ -77,6 +77,7 @@ def score_lead(
         db=db,
         lead_id=lead_id
     )
+
 
 @router.post("/{lead_id}/generate-message")
 def generate_message(
@@ -88,6 +89,7 @@ def generate_message(
         lead_id=lead_id
     )
 
+
 @router.post("/{lead_id}/classify")
 def classify_persona(
     lead_id: int,
@@ -97,6 +99,7 @@ def classify_persona(
         db=db,
         lead_id=lead_id
     )
+
 
 @router.post("/{lead_id}/send-email")
 def send_email(
@@ -109,22 +112,13 @@ def send_email(
     )
 
     if not lead:
-        return {
-            "error": "Lead not found"
-        }
+        return {"message": "Lead not found"}
 
-    if not lead.email:
-        return {
-            "error": "Lead has no email"
-        }
-
-    message = (
+    draft = (
         lead.outreach_message
-        or "Hello from Helios Intelligence"
+        or "No draft yet. Generate a message first."
     )
 
-    return EmailService.send_email(
-        recipient=lead.email,
-        subject="Helios Intelligence Outreach",
-        body=message
-    )
+    return {
+        "message": "Demo mode: nothing was sent.\n\n" + draft
+    }
