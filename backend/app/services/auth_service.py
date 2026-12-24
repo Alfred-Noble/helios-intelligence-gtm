@@ -2,6 +2,7 @@ from sqlalchemy.orm import Session
 from jose import jwt
 from datetime import datetime, timedelta
 from passlib.context import CryptContext
+import os
 
 from app.models.user import User
 from app.repositories.user_repository import UserRepository
@@ -10,7 +11,7 @@ pwd_context = CryptContext(
     schemes=["bcrypt"],
     deprecated="auto"
 )
-SECRET_KEY = "helios-intelligence-jwt-secret-2026"
+SECRET_KEY = os.environ["JWT_SECRET"]
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60
 
