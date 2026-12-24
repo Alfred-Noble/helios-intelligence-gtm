@@ -63,7 +63,7 @@ class SignalService:
 
     ):
 
-        query = f"{industry} {region}"
+        query = f'"{industry}" AND "{region}" AND (AI OR "customer service" OR digital OR renewals)'
 
         url = (
             "https://gnews.io/api/v4/search"
@@ -128,6 +128,12 @@ FULL ARTICLE:
         You are a GTM Intelligence Analyst.
 
         Analyze the news.
+        We sell AI chat and voice agents for lead follow-up,
+        renewals and customer service.
+        Use only news that suggests a need for these.
+        Ignore awards, court cases and ESG stories.
+        If nothing is relevant, set "signal" to "No relevant signal"
+        and return an empty target_companies list.
 
         Return ONLY valid JSON.
 
