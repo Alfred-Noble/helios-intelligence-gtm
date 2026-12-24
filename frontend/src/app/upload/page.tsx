@@ -9,13 +9,13 @@ const API_BASE =
 
 const COLUMNS = [
   "full_name", "headline", "company", "industry",
-  "location", "email", "linkedin_url"
+  "location", "linkedin_url", "email", "bio"
 ];
 
 const HEADERS = COLUMNS.join(",");
 
 const SAMPLE =
-  "Test Lead,Head of Sales,Demo Co,Insurance,Bengaluru,test@example.com,https://example.com/test";
+  "Test Lead,Head of Sales,Demo Co,Insurance,Bengaluru,https://example.com/test,test@example.com,Leads insurance sales";
 
 const box = {
   background: "rgba(148,163,184,0.06)",
