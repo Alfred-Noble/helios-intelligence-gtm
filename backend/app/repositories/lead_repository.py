@@ -54,6 +54,7 @@ class LeadRepository:
 
         items = (
             query
+            .order_by(Lead.ai_score.desc().nullslast(), Lead.id)
             .offset(offset)
             .limit(limit)
             .all()
